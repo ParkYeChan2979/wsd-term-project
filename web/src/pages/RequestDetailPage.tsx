@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { applicationsApi, requestsApi } from '../api/endpoints';
 import type { RequestDetail, RequestStatus } from '../api/types';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/auth-context';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { Loading } from '../components/Loading';
 import { StatusBadge } from '../components/StatusBadge';

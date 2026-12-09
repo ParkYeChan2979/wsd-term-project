@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router';
 import { meApi } from '../api/endpoints';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/auth-context';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { Loading } from '../components/Loading';
 import { StatusBadge } from '../components/StatusBadge';

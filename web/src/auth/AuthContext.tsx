@@ -1,30 +1,32 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { authApi } from '../api/endpoints';
 import type { Me } from '../api/types';
-
-interface AuthState {
-  user: Me | null;
-  /** 첫 로딩(/auth/me 확인) 중인지 */
-  loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
-  /** 포인트가 바뀌는 작업 뒤에 잔액을 다시 읽는다. */
-  refresh: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthState | null>(null);
+import { AuthContext } from './auth-context';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // 첫 화면: 쿠키에 남은 로그인이 있는지 서버에 확인한다.
+  useEffect(() => {
+    let active = true;
+    authApi
+      .me()
+      .then(
+        ({ user }) => {
+          if (active) setUser(user);
+        },
+        () => {
+          if (active) setUser(null);
+        },
+      )
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
@@ -34,10 +36,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
     }
   }, []);
-
-  useEffect(() => {
-    refresh().finally(() => setLoading(false));
-  }, [refresh]);
 
   const login = useCallback(async (email: string, password: string) => {
     const { user } = await authApi.login(email, password);
@@ -54,10 +52,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user, loading, login, logout, refresh],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth(): AuthState {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth는 AuthProvider 안에서만 사용할 수 있습니다.');
-  return ctx;
 }

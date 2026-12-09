@@ -18,9 +18,17 @@ interface FormState {
 
 const defaultDue = () => toLocalInput(new Date(Date.now() + 2 * 24 * 3600_000));
 
-/** 요청 작성(/requests/new)과 수정(/requests/:id/edit)을 함께 처리한다. */
+/**
+ * 요청 작성(/requests/new)과 수정(/requests/:id/edit)을 함께 처리한다.
+ * 두 주소는 같은 컴포넌트라 React가 상태를 재사용하므로, 주소마다 key를 달리해
+ * 수정 화면의 입력값·오류가 작성 화면(또는 다른 요청의 수정 화면)에 남지 않게 한다.
+ */
 export function RequestFormPage() {
   const { id } = useParams();
+  return <RequestForm key={id ?? 'new'} id={id} />;
+}
+
+function RequestForm({ id }: { id: string | undefined }) {
   const isEdit = id !== undefined;
   const { user, refresh } = useAuth();
   const navigate = useNavigate();
@@ -81,7 +89,14 @@ export function RequestFormPage() {
     setSubmitting(true);
     setError(null);
     setFieldErrors({});
-    const dueAt = new Date(form.dueAt).toISOString();
+    // 마감 시각을 비우거나 덜 입력하면 빈 값이 온다. 변환하다 멈추지 않도록 먼저 안내한다.
+    const due = new Date(form.dueAt);
+    if (Number.isNaN(due.getTime())) {
+      setFieldErrors({ dueAt: '마감 시각을 입력해 주세요.' });
+      setSubmitting(false);
+      return;
+    }
+    const dueAt = due.toISOString();
     try {
       if (isEdit) {
         await requestsApi.update(Number(id), {

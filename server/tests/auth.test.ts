@@ -1,8 +1,9 @@
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
+import { MAX_FAILURES, WINDOW_MS } from '../src/lib/login-throttle.js';
 import { DEFAULT_PASSWORD, signupAndLogin } from './helpers/auth.js';
 
 const app = createApp();
@@ -126,5 +127,53 @@ describe('로그인과 인증', () => {
 
     const me = await agent.get('/api/auth/me');
     expect(me.status).toBe(401);
+  });
+});
+
+describe('로그인 시도 횟수 제한', () => {
+  const login = (email: string, password: string) =>
+    request(app).post('/api/auth/login').send({ email, password });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it(`[중복 요청] ${MAX_FAILURES}번 틀리면 올바른 비밀번호도 429로 막고 다시 시도할 시간을 알려준다`, async () => {
+    await request(app).post('/api/auth/signup').send(valid);
+    for (let i = 0; i < MAX_FAILURES; i += 1) {
+      expect((await login(valid.email, 'wrongpass1')).status).toBe(401);
+    }
+
+    const blocked = await login(valid.email, valid.password);
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe('TOO_MANY_REQUESTS');
+    expect(Number(blocked.headers['retry-after'])).toBeGreaterThan(0);
+    expect(blocked.body.error.details.retryAfterSeconds).toBeGreaterThan(0);
+    expect(blocked.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('[정상] 제한은 이메일별이며, 성공하면 실패 기록이 지워진다', async () => {
+    await request(app).post('/api/auth/signup').send(valid);
+    await request(app)
+      .post('/api/auth/signup')
+      .send({ ...valid, email: 'bob@test.com', nickname: 'Bob' });
+
+    for (let i = 0; i < MAX_FAILURES - 1; i += 1) await login(valid.email, 'wrongpass1');
+    expect((await login(valid.email, valid.password)).status).toBe(200); // 기록 초기화
+    for (let i = 0; i < MAX_FAILURES - 1; i += 1) await login(valid.email, 'wrongpass1');
+    expect((await login(valid.email, valid.password)).status).toBe(200);
+
+    for (let i = 0; i < MAX_FAILURES; i += 1) await login(valid.email, 'wrongpass1');
+    expect((await login('BOB@test.com', valid.password)).status).toBe(200); // 다른 계정은 영향 없음
+  });
+
+  it('[정상] 제한 시간이 지나면 다시 로그인할 수 있다', async () => {
+    await request(app).post('/api/auth/signup').send(valid);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    for (let i = 0; i < MAX_FAILURES; i += 1) await login(valid.email, 'wrongpass1');
+    expect((await login(valid.email, valid.password)).status).toBe(429);
+
+    vi.setSystemTime(Date.now() + WINDOW_MS + 1000);
+    expect((await login(valid.email, valid.password)).status).toBe(200);
   });
 });

@@ -18,13 +18,14 @@
 | 403 | 권한 없음 (`FORBIDDEN`) | 남의 요청 취소, 학생이 분쟁 판정 |
 | 404 | 대상 없음 (`NOT_FOUND`) | 없는 요청 ID |
 | 409 | 상태·중복 충돌 (`INVALID_STATE`, `DUPLICATE`, `INSUFFICIENT_POINTS`) | 취소된 요청 승인, 중복 지원, 잔액 부족 |
+| 429 | 시도 횟수 초과 (`TOO_MANY_REQUESTS`) | 같은 IP·이메일로 15분 안에 로그인 5번 실패. `Retry-After` 헤더와 `details.retryAfterSeconds`로 남은 시간 안내 |
 
 ## 인증
 
 | 메서드 | 경로 | 권한 | 설명 |
 |---|---|---|---|
 | POST | `/api/auth/signup` | 없음 | 회원가입 + 가입 보너스 지급 (한 트랜잭션) |
-| POST | `/api/auth/login` | 없음 | 로그인, 쿠키 발급 |
+| POST | `/api/auth/login` | 없음 | 로그인, 쿠키 발급. 실패가 반복되면 429 |
 | POST | `/api/auth/logout` | 없음 | 쿠키 삭제 |
 | GET | `/api/auth/me` | 로그인 | 내 정보와 잔액 |
 

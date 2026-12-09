@@ -10,6 +10,7 @@ export type ErrorCode =
   | 'INVALID_STATE'
   | 'DUPLICATE'
   | 'INSUFFICIENT_POINTS'
+  | 'PAYLOAD_TOO_LARGE'
   | 'TOO_MANY_REQUESTS'
   | 'INTERNAL_ERROR';
 

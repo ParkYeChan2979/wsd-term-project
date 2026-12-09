@@ -42,8 +42,12 @@ function toAppError(err: unknown): AppError {
     );
   }
 
-  // express.json()이 잘못된 JSON 본문을 만났을 때
-  if (isBodyParseError(err)) {
+  // express.json()이 본문을 읽지 못했을 때: 크기 초과는 413, 그 밖(잘못된 JSON 등)은 400
+  const bodyError = bodyParserErrorType(err);
+  if (bodyError === 'entity.too.large') {
+    return new AppError(413, 'PAYLOAD_TOO_LARGE', '요청 본문이 너무 큽니다. (최대 100KB)');
+  }
+  if (bodyError) {
     return new AppError(400, 'VALIDATION_ERROR', '요청 본문이 올바른 JSON이 아닙니다.');
   }
 
@@ -64,10 +68,10 @@ function toAppError(err: unknown): AppError {
   );
 }
 
-function isBodyParseError(err: unknown): boolean {
-  return (
-    typeof err === 'object' &&
-    err !== null &&
-    (err as { type?: string }).type === 'entity.parse.failed'
-  );
+/** body-parser가 만든 4xx 오류면 그 type(entity.parse.failed, entity.too.large …)을 돌려준다. */
+function bodyParserErrorType(err: unknown): string | null {
+  if (typeof err !== 'object' || err === null) return null;
+  const { type, status } = err as { type?: unknown; status?: unknown };
+  if (typeof type !== 'string' || typeof status !== 'number') return null;
+  return status >= 400 && status < 500 ? type : null;
 }

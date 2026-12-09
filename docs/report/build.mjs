@@ -72,7 +72,7 @@ for (const f of files) {
 
 const started = new Date(vitest.startTime);
 const kst = new Intl.DateTimeFormat('ko-KR', {
-  timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit',
+  timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 }).format(started);
 
 const logLines = log
@@ -122,6 +122,7 @@ tr { break-inside: avoid; }
 code { font-family: 'SF Mono', Menlo, monospace; font-size: 8.4pt; background: #f1f2ee; padding: 0 1mm; border-radius: 1mm; }
 pre.code { background: #f6f7f4; border: 1px solid #e3e5df; border-radius: 2mm; padding: 3mm; font-size: 8pt; line-height: 1.5; white-space: pre-wrap; break-inside: avoid; }
 pre.code code { background: none; padding: 0; }
+.keep { break-inside: avoid; }
 pre.mermaid { text-align: center; margin: 3mm 0 5mm; break-inside: avoid; background: none; border: none; }
 .cover { padding-top: 18mm; }
 .cover-course { color: #5d635e; font-size: 11pt; }

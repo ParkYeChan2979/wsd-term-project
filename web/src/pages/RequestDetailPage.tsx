@@ -179,6 +179,7 @@ interface PanelProps {
 }
 
 function ActionPanel({ r, busy, run }: PanelProps) {
+  const { user } = useAuth();
   const [message, setMessage] = useState('');
   const [reason, setReason] = useState('');
   const a = r.actions;
@@ -309,14 +310,15 @@ function ActionPanel({ r, busy, run }: PanelProps) {
         </details>
       )}
 
-      {!any && <p className="muted small">{idleMessage(r)}</p>}
+      {!any && <p className="muted small">{idleMessage(r, user?.role === 'ADMIN')}</p>}
     </div>
   );
 }
 
-function idleMessage(r: RequestDetail): string {
+function idleMessage(r: RequestDetail, isAdmin: boolean): string {
   switch (r.status) {
     case 'OPEN':
+      if (isAdmin) return '관리자는 요청을 조회만 할 수 있어요. 분쟁은 분쟁 관리에서 판정해요.';
       return r.myApplication
         ? '요청자가 도우미를 선택할 때까지 기다려 주세요.'
         : '마감되었거나 지원할 수 없는 요청이에요.';
@@ -325,7 +327,7 @@ function idleMessage(r: RequestDetail): string {
     case 'SUBMITTED':
       return '요청자의 완료 확인을 기다리고 있어요.';
     case 'DISPUTED':
-      return '관리자가 분쟁을 검토하고 있어요.';
+      return isAdmin ? '분쟁 관리 화면에서 판정할 수 있어요.' : '관리자가 분쟁을 검토하고 있어요.';
     default:
       return '종료된 요청이에요. 더 이상 변경할 수 없어요.';
   }

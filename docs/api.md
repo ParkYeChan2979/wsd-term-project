@@ -13,11 +13,12 @@
 
 | 코드 | 의미 | 예 |
 |---|---|---|
-| 400 | 입력값 오류 (`VALIDATION_ERROR`) | 필수값 누락, 보상 범위 초과 |
+| 400 | 입력값 오류 (`VALIDATION_ERROR`) | 필수값 누락, 보상 범위 초과, 숫자가 아니거나 범위를 넘는 경로 ID |
 | 401 | 로그인 필요 (`UNAUTHENTICATED`) | 쿠키 없음, 토큰 만료 |
 | 403 | 권한 없음 (`FORBIDDEN`) | 남의 요청 취소, 학생이 분쟁 판정 |
 | 404 | 대상 없음 (`NOT_FOUND`) | 없는 요청 ID |
 | 409 | 상태·중복 충돌 (`INVALID_STATE`, `DUPLICATE`, `INSUFFICIENT_POINTS`) | 취소된 요청 승인, 중복 지원, 잔액 부족 |
+| 413 | 본문이 너무 큼 (`PAYLOAD_TOO_LARGE`) | JSON 본문 100KB 초과 |
 | 429 | 시도 횟수 초과 (`TOO_MANY_REQUESTS`) | 같은 IP·이메일로 15분 안에 로그인 5번 실패. `Retry-After` 헤더와 `details.retryAfterSeconds`로 남은 시간 안내 |
 
 ## 인증

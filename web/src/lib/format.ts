@@ -73,5 +73,12 @@ export function toLocalInput(date: Date): string {
 
 /** 중복 등록 방지용 키. 작성 화면 하나당 하나를 만들어 재시도에도 같은 키를 보낸다. */
 export function newIdempotencyKey(): string {
-  return crypto.randomUUID();
+  // randomUUID는 HTTPS·localhost(보안 컨텍스트)에서만 있다. 배포 서버는 HTTP라
+  // 어디서나 쓸 수 있는 getRandomValues로 같은 형식(UUID v4)을 만든다.
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }

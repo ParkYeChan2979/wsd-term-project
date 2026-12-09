@@ -50,7 +50,7 @@ jobs:
       - run: npm test
 
   web:
-    name: 화면 (타입·린트·포맷·빌드)
+    name: 화면 (타입·린트·포맷·테스트·빌드)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -66,4 +66,5 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
+      - run: npm test
       - run: npm run build

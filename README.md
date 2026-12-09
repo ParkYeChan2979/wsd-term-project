@@ -165,6 +165,8 @@ npm run dev                 # http://localhost:5173 (/api는 3000으로 프록�
 
 ## 테스트
 
+### 서버 자동 테스트
+
 ```bash
 cd server
 cp .env.test.example .env.test   # DATABASE_URL을 pumasi_test로
@@ -176,7 +178,21 @@ npm test
 - 각 테스트가 끝나면 포인트 불변식을 자동으로 검사합니다.
 - 시나리오별 전제·행동·기대 결과·실제 결과는 보고서의 검증 장에 정리했습니다.
 
-정적 검사:
+### 화면 확인 (브라우저 자동화)
+
+실제 Chrome으로 로그인부터 지급·분쟁 판정까지 14단계를 따라가며 결과를 확인합니다. 시드 직후의 데이터가 필요합니다.
+Chrome이 설치되어 있어야 합니다.
+
+```bash
+cd e2e
+npm install
+SEED_PASSWORD='시드 비밀번호' npm run walkthrough -- http://localhost:3000
+# 배포 서버: ... -- http://s.jedutools.io:22226
+```
+
+각 단계가 ✓/✗로 출력되고, 화면은 `e2e/shots/`에 저장됩니다. 실행하면 데이터가 바뀌므로, 다시 돌리려면 DB를 다시 시드합니다.
+
+### 정적 검사
 
 ```bash
 cd server && npm run typecheck && npm run lint

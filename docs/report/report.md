@@ -12,7 +12,7 @@
 | 저장소 | https://github.com/ParkYeChan2979/wsd-term-project |
 | 배포 주소 | http://s.jedutools.io:22226 |
 | 기술 | TypeScript · Express 5 · Prisma 6 · PostgreSQL 16 · React 19 · Docker Compose |
-| 검증 | 서버 자동 테스트 <!-- TEST_COUNT -->개 전부 통과 · 배포 서버 브라우저 확인 14단계 통과 |
+| 검증 | 서버 자동 테스트 <!-- TEST_COUNT -->개 전부 통과 · 배포 서버 브라우저 확인 15단계 통과 |
 
 </div>
 
@@ -350,7 +350,7 @@ export async function confirm(requestId: number, viewer: AuthUser) {
 | 서버 자동 테스트 | 업무 규칙·권한·중복·일관성 | Vitest + supertest. 실제 PostgreSQL 테스트 DB 사용(행 잠금·CHECK 제약은 흉내 낼 수 없으므로). 테스트마다 빈 DB에서 시작하고, 끝날 때 **포인트 불변식**을 자동 검사 |
 | 장애 주입 테스트 | 처리 도중 오류 | 포인트 기록 함수를 감싸 특정 장부 유형을 기록하는 순간 오류를 던지게 한 뒤, 데이터가 작업 전 상태로 남는지 확인 |
 | 동시 요청 테스트 | 중복 요청 | 같은 요청을 `Promise.all`로 동시에 2~5번 보내 한 번만 처리되는지 확인 |
-| 브라우저 화면 확인 | 실제 화면·배포 | `e2e/walkthrough.mjs`: 실제 Chrome으로 **배포 주소**에 접속해 14단계 흐름을 따라가며 결과를 확인 |
+| 브라우저 화면 확인 | 실제 화면·배포 | `e2e/walkthrough.mjs`: 실제 Chrome으로 **배포 주소**에 접속해 15단계 흐름을 따라가며 결과를 확인 |
 | 화면 단위 테스트 | 화면의 API 호출·표시 함수 | Vitest 10개. 상대 경로 `/api` 호출, 오류 응답 → 이유 표시, HTTP 환경의 등록 키 생성(3.7 첫 번째 문제의 회귀 테스트) |
 | 정적 검사 | 코드 | TypeScript 타입 검사, ESLint·oxlint, Prettier |
 | CI | 저장소 | GitHub Actions가 푸시마다 PostgreSQL을 띄워 서버 테스트, 화면 단위 테스트, 정적 검사, 화면 빌드를 실행 |
@@ -382,7 +382,7 @@ export async function confirm(requestId: number, viewer: AuthUser) {
 
 ### 4.3 화면 확인 (배포 주소에서)
 
-아래 화면은 모두 **배포 주소 http://s.jedutools.io:22226** 에서 `e2e/walkthrough.mjs`가 실제 Chrome으로 진행하며 찍은 것이다. 14개 확인 항목이 모두 통과했다.
+아래 화면은 모두 **배포 주소 http://s.jedutools.io:22226** 에서 `e2e/walkthrough.mjs`가 실제 Chrome으로 진행하며 찍은 것이다. 15개 확인 항목이 모두 통과했다.
 
 <div class="shots">
 
@@ -430,7 +430,7 @@ export async function confirm(requestId: number, viewer: AuthUser) {
 | 진행 중 요청에 기한 강제 없음 | 도우미가 완료 보고를 하지 않으면 분쟁을 제기해야만 해결된다 | 진행 기한과 자동 분쟁 전환 |
 | 회원 비활성화 화면 없음 | 비활성 처리 시 접근 차단은 동작하지만 비활성화는 DB에서 해야 한다 | 관리자 회원 관리 화면 |
 | 등록 키가 만료되지 않음 | 키가 계속 쌓인다(사용자·키 쌍이라 기능 문제는 없음) | 일정 기간 후 정리 |
-| 화면 컴포넌트 렌더링 테스트 없음 | 화면은 함수·API 호출 단위 테스트와 브라우저 확인(14단계)으로 검증. 컴포넌트를 따로 렌더링하는 테스트는 없다 | Testing Library로 핵심 화면 테스트 추가 |
+| 화면 컴포넌트 렌더링 테스트 없음 | 화면은 함수·API 호출 단위 테스트와 브라우저 확인(15단계)으로 검증. 컴포넌트를 따로 렌더링하는 테스트는 없다 | Testing Library로 핵심 화면 테스트 추가 |
 
 ## 5. 기여와 자료 활용
 
@@ -455,7 +455,7 @@ export async function confirm(requestId: number, viewer: AuthUser) {
 
 | AI가 처음 만든 것 | 발견 방법 | 수정 내용 | 수정 후 확인 |
 | --- | --- | --- | --- |
-| 중복 등록 방지 키 생성에 `crypto.randomUUID()` 사용 | 배포 주소 브라우저 확인에서 등록 화면이 비어 보임 | HTTP에서도 동작하는 생성 함수로 교체 | 배포 주소 확인 14/14 통과 |
+| 중복 등록 방지 키 생성에 `crypto.randomUUID()` 사용 | 배포 주소 브라우저 확인에서 등록 화면이 비어 보임 | HTTP에서도 동작하는 생성 함수로 교체 | 배포 주소 확인 15/15 통과 |
 | 로그아웃: 사용자 정보를 먼저 지우고 이동 | 브라우저 확인에서 사용자 전환 시 이전 사용자 페이지로 이동 | 이동 후 로그아웃으로 순서 변경 | 브라우저 확인 사용자 전환 정상 |
 | 보안 헤더 기본값(HTTPS 전제) | 배포 주소 콘솔 오류 | HTTP 배포에 맞지 않는 헤더만 끔 | 콘솔 오류 0건 |
 | zod 3 방식의 `.strict(메시지)` 사용 | 타입 검사 실패(zod 4에서 변경된 API) | zod 4의 `z.strictObject(…, { error })`로 교체 | 타입 검사·입력 오류 테스트 통과 |

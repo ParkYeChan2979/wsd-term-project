@@ -1,0 +1,69 @@
+# 푸시와 PR마다 서버·화면의 정적 검사와 서버 자동 테스트를 실행한다.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  server:
+    name: 서버 (타입·린트·포맷·테스트)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pumasi
+          POSTGRES_PASSWORD: pumasi
+          POSTGRES_DB: pumasi_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U pumasi"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # CI 전용 일회용 값. 실제 서비스의 비밀값이 아니다.
+      NODE_ENV: test
+      PORT: 3001
+      DATABASE_URL: postgresql://pumasi:pumasi@localhost:5432/pumasi_test
+      JWT_SECRET: ci-only-secret-not-for-production
+      JWT_EXPIRES_IN: 2h
+      COOKIE_SECURE: 'false'
+      SIGNUP_BONUS: 1000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+
+  web:
+    name: 화면 (타입·린트·포맷·빌드)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build

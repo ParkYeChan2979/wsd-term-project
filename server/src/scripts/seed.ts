@@ -78,7 +78,7 @@ async function main() {
       '연결 리스트 삭제 함수에서 메모리 누수가 나는 것 같아요. 30분 정도 같이 봐 주실 분 찾습니다.',
     category: 'TECH',
     rewardPoints: 150,
-    days: 25, // 채점 기간에도 지원할 수 있도록 마감을 넉넉히 둔다
+    days: 29, // 채점 기간에도 지원할 수 있도록 마감을 최대(30일)에 가깝게 둔다
   });
   await apply(r1, bob, {
     message: 'C로 자료구조 조교를 했었어요. 디스코드로 화면 공유하며 봐 드릴게요.',
@@ -91,7 +91,7 @@ async function main() {
     description: 'useState와 useReducer 중 무엇을 써야 할지 설명해 주실 분을 찾아요.',
     category: 'TECH',
     rewardPoints: 120,
-    days: 28,
+    days: 29,
   });
 
   // 3) 진행 중 (밥이 도우미)
@@ -101,7 +101,7 @@ async function main() {
       '중앙도서관에 책 2권 반납이 오늘까지인데 수업이 겹쳐서요. 학생회관에서 전달할게요.',
     category: 'ERRAND',
     rewardPoints: 50,
-    days: 1,
+    days: 10,
   });
   const a3 = await apply(r3, bob, { message: '마침 도서관 가는 길이에요.' });
   await selectHelper(r3, alice, a3.id);
@@ -112,7 +112,7 @@ async function main() {
     description: '지난주 고유값 단원 필기를 못 했어요. 사진으로 공유해 주시면 됩니다.',
     category: 'STUDY',
     rewardPoints: 100,
-    days: 2,
+    days: 12,
   });
   const a4 = await apply(r4, alice, { message: '깔끔하게 정리한 필기 있어요.' });
   await selectHelper(r4, carol, a4.id);
@@ -124,7 +124,7 @@ async function main() {
     description: '기숙사 3층에서 1층까지 박스 5개 옮길 분 구합니다. 20분이면 끝나요.',
     category: 'ERRAND',
     rewardPoints: 300,
-    days: 2,
+    days: 7,
   });
   const a5 = await apply(r5, carol, { message: '힘 좋습니다!' });
   await selectHelper(r5, bob, a5.id);
@@ -137,7 +137,7 @@ async function main() {
     description: '홍보 포스터 시안 2개 중 어떤 게 나은지, 개선점을 알려 주세요.',
     category: 'ETC',
     rewardPoints: 80,
-    days: 4,
+    days: 14,
   });
   const a6 = await apply(r6, alice, { message: '시각디자인 복수전공 중이에요.' });
   await selectHelper(r6, bob, a6.id);
@@ -150,7 +150,7 @@ async function main() {
     description: '토요일 오후 스터디룸 예약해 주실 분.',
     category: 'ETC',
     rewardPoints: 40,
-    days: 3,
+    days: 12,
   });
   await cancelRequest(r7, carol);
 

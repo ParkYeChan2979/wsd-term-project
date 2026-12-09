@@ -21,7 +21,10 @@ export async function expectPointInvariant() {
 
   const users = await prisma.user.findMany({ select: { id: true, pointBalance: true } });
   for (const u of users) {
-    const sum = await prisma.pointLedger.aggregate({ _sum: { amount: true }, where: { userId: u.id } });
+    const sum = await prisma.pointLedger.aggregate({
+      _sum: { amount: true },
+      where: { userId: u.id },
+    });
     expect(u.pointBalance, `사용자 ${u.id}의 잔액 = 장부 합계`).toBe(sum._sum.amount ?? 0);
   }
 }

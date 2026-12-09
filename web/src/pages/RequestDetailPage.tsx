@@ -12,8 +12,13 @@ import { useApi } from '../lib/useApi';
 const FLOW: RequestStatus[] = ['OPEN', 'MATCHED', 'SUBMITTED', 'COMPLETED'];
 const FLOW_LABEL = ['모집', '진행', '확인 대기', '완료'];
 
+/** 다른 요청으로 이동하면 입력 중이던 지원 메시지·안내 문구가 남지 않도록 요청마다 새로 그린다. */
 export function RequestDetailPage() {
-  const id = Number(useParams().id);
+  const { id } = useParams();
+  return <RequestDetailView key={id} id={Number(id)} />;
+}
+
+function RequestDetailView({ id }: { id: number }) {
   const { refresh } = useAuth();
   const { data, error, loading, reload } = useApi(() => requestsApi.get(id), `request:${id}`);
 

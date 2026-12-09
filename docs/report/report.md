@@ -415,11 +415,15 @@ export async function confirm(requestId: number, viewer: AuthUser) {
 
 </div>
 
+<div class="keep">
+
 브라우저 확인 실행 결과(배포 주소, 요약):
 
 ```text
 <!-- WALKTHROUGH_LOG -->
 ```
+
+</div>
 
 ### 4.4 해당하지 않는 항목, 실패한 테스트, 알려진 제한사항
 

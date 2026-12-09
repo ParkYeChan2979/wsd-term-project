@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { ZodError } from 'zod';
+import { Prisma } from '@prisma/client';
 import { AppError } from '../lib/errors.js';
 
 /** 등록되지 않은 API 경로 */
@@ -29,7 +30,12 @@ function toAppError(err: unknown): AppError {
 
   if (err instanceof ZodError) {
     const details = err.issues.map((i) => ({ field: i.path.join('.'), message: i.message }));
-    return new AppError(400, 'VALIDATION_ERROR', details[0]?.message ?? '입력값이 올바르지 않습니다.', details);
+    return new AppError(
+      400,
+      'VALIDATION_ERROR',
+      details[0]?.message ?? '입력값이 올바르지 않습니다.',
+      details,
+    );
   }
 
   // express.json()이 잘못된 JSON 본문을 만났을 때
@@ -37,9 +43,27 @@ function toAppError(err: unknown): AppError {
     return new AppError(400, 'VALIDATION_ERROR', '요청 본문이 올바른 JSON이 아닙니다.');
   }
 
-  return new AppError(500, 'INTERNAL_ERROR', '서버 내부 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+  // DB 제약조건 위반: 코드의 검사를 통과했더라도 DB가 마지막으로 막아준 경우
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === 'P2002') {
+      return new AppError(409, 'DUPLICATE', '이미 처리된 요청이거나 중복된 데이터입니다.');
+    }
+    if (err.code === 'P2025') {
+      return new AppError(404, 'NOT_FOUND', '대상을 찾을 수 없습니다.');
+    }
+  }
+
+  return new AppError(
+    500,
+    'INTERNAL_ERROR',
+    '서버 내부 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+  );
 }
 
 function isBodyParseError(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && (err as { type?: string }).type === 'entity.parse.failed';
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    (err as { type?: string }).type === 'entity.parse.failed'
+  );
 }

@@ -8,7 +8,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 작성자 | 박예찬 (개인) |
+| 작성자 | 박예찬 (학번 202219903, 개인) |
 | 저장소 | https://github.com/ParkYeChan2979/wsd-term-project |
 | 배포 주소 | http://s.jedutools.io:22226 |
 | 기술 | TypeScript · Express 5 · Prisma 6 · PostgreSQL 16 · React 19 · Docker Compose |

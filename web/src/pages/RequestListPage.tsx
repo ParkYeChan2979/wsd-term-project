@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { requestsApi } from '../api/endpoints';
 import type { Category, RequestStatus } from '../api/types';
@@ -20,7 +20,6 @@ export function RequestListPage() {
   const category = (params.get('category') ?? '') as Category | '';
   const q = params.get('q') ?? '';
   const page = Number(params.get('page') ?? 1);
-  const [keyword, setKeyword] = useState(q);
 
   const { data, error, loading } = useApi(
     () =>
@@ -41,11 +40,6 @@ export function RequestListPage() {
     setParams(next);
   };
 
-  const onSearch = (e: FormEvent) => {
-    e.preventDefault();
-    update({ q: keyword.trim() });
-  };
-
   return (
     <>
       <div className="page-head">
@@ -60,13 +54,9 @@ export function RequestListPage() {
         )}
       </div>
 
-      <form className="filters" onSubmit={onSearch} role="search">
-        <input
-          placeholder="제목이나 내용으로 검색"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          aria-label="검색어"
-        />
+      <form className="filters" onSubmit={(e) => e.preventDefault()} role="search">
+        {/* 뒤로 가기로 주소의 검색어가 바뀌면 입력창도 그 값으로 다시 그린다. */}
+        <SearchInput key={q} initial={q} onSearch={(value) => update({ q: value })} />
         <select
           value={status}
           onChange={(e) => update({ status: e.target.value })}
@@ -133,5 +123,20 @@ export function RequestListPage() {
         )
       )}
     </>
+  );
+}
+
+function SearchInput({ initial, onSearch }: { initial: string; onSearch: (q: string) => void }) {
+  const [keyword, setKeyword] = useState(initial);
+  return (
+    <input
+      placeholder="제목이나 내용으로 검색"
+      value={keyword}
+      onChange={(e) => setKeyword(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing) onSearch(keyword.trim());
+      }}
+      aria-label="검색어"
+    />
   );
 }

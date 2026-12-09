@@ -73,9 +73,10 @@ export function assertStatus(
   action: string,
 ): void {
   if (!allowed.includes(current)) {
-    const allowedLabels = allowed.map((s) => STATUS_LABEL[s]).join(', ');
+    const allowedLabels = allowed.map((s) => `'${STATUS_LABEL[s]}'`).join(', ');
+    // action은 명사형(취소, 완료 확인 …)이라 "~할 수 있습니다"로 이어 조사 문제를 피한다.
     throw invalidState(
-      `${action}은(는) '${allowedLabels}' 상태에서만 할 수 있습니다. (현재: ${STATUS_LABEL[current]})`,
+      `${allowedLabels} 상태에서만 ${action}할 수 있습니다. (현재: ${STATUS_LABEL[current]})`,
     );
   }
 }

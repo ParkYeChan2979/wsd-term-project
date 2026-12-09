@@ -6,7 +6,7 @@
 - 에러 응답 형식 (모든 API 공통):
 
 ```json
-{ "error": { "code": "INVALID_STATE", "message": "모집 중인 요청만 취소할 수 있습니다." } }
+{ "error": { "code": "INVALID_STATE", "message": "'모집 중' 상태에서만 취소할 수 있습니다. (현재: 취소됨)" } }
 ```
 
 ## 상태 코드

@@ -36,7 +36,14 @@ export function LoginPage() {
       <form onSubmit={onSubmit}>
         <div className="field">
           <label htmlFor="email">이메일</label>
-          <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </div>
         <div className="field">
           <label htmlFor="password">비밀번호</label>

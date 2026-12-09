@@ -67,7 +67,11 @@ export function RequestListPage() {
           onChange={(e) => setKeyword(e.target.value)}
           aria-label="검색어"
         />
-        <select value={status} onChange={(e) => update({ status: e.target.value })} aria-label="상태">
+        <select
+          value={status}
+          onChange={(e) => update({ status: e.target.value })}
+          aria-label="상태"
+        >
           <option value="">전체 상태</option>
           {Object.entries(STATUS_LABEL).map(([value, label]) => (
             <option key={value} value={value}>
@@ -75,7 +79,11 @@ export function RequestListPage() {
             </option>
           ))}
         </select>
-        <select value={category} onChange={(e) => update({ category: e.target.value })} aria-label="카테고리">
+        <select
+          value={category}
+          onChange={(e) => update({ category: e.target.value })}
+          aria-label="카테고리"
+        >
           <option value="">전체 카테고리</option>
           {Object.entries(CATEGORY_LABEL).map(([value, label]) => (
             <option key={value} value={value}>

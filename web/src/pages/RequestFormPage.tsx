@@ -45,7 +45,13 @@ export function RequestFormPage() {
       .get(Number(id))
       .then(({ request }) => {
         if (!request.actions.edit) {
-          setError(new ApiError(409, 'INVALID_STATE', '지원자가 있거나 모집이 끝난 요청은 수정할 수 없습니다.'));
+          setError(
+            new ApiError(
+              409,
+              'INVALID_STATE',
+              '지원자가 있거나 모집이 끝난 요청은 수정할 수 없습니다.',
+            ),
+          );
         }
         setForm({
           title: request.title,
@@ -104,15 +110,21 @@ export function RequestFormPage() {
       <h1>{isEdit ? '요청 수정' : '도움 요청하기'}</h1>
       {!isEdit && user && (
         <div className="alert alert-info">
-          등록하면 보상 포인트가 잔액에서 <b>미리 묶이고</b>, 도움이 완료되면 도우미에게 지급돼요. 모집 중에 취소하면
-          돌려받아요. (현재 잔액 {points(user.pointBalance)})
+          등록하면 보상 포인트가 잔액에서 <b>미리 묶이고</b>, 도움이 완료되면 도우미에게 지급돼요.
+          모집 중에 취소하면 돌려받아요. (현재 잔액 {points(user.pointBalance)})
         </div>
       )}
       <ErrorAlert error={error} />
       <form onSubmit={onSubmit} noValidate>
         <div className="field">
           <label htmlFor="title">제목</label>
-          <input id="title" value={form.title} onChange={set('title')} maxLength={100} placeholder="예) 자료구조 과제 코드 리뷰" />
+          <input
+            id="title"
+            value={form.title}
+            onChange={set('title')}
+            maxLength={100}
+            placeholder="예) 자료구조 과제 코드 리뷰"
+          />
           {fieldErrors.title && <div className="field-error">{fieldErrors.title}</div>}
         </div>
         <div className="field">
@@ -149,8 +161,12 @@ export function RequestFormPage() {
               onChange={set('rewardPoints')}
               disabled={isEdit}
             />
-            <div className="hint">{isEdit ? '보상은 이미 묶여 있어 수정할 수 없어요.' : '10P ~ 1,000P'}</div>
-            {fieldErrors.rewardPoints && <div className="field-error">{fieldErrors.rewardPoints}</div>}
+            <div className="hint">
+              {isEdit ? '보상은 이미 묶여 있어 수정할 수 없어요.' : '10P ~ 1,000P'}
+            </div>
+            {fieldErrors.rewardPoints && (
+              <div className="field-error">{fieldErrors.rewardPoints}</div>
+            )}
           </div>
         </div>
         <div className="field">

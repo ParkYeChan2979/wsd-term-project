@@ -3,13 +3,7 @@
 export type Role = 'STUDENT' | 'ADMIN';
 export type Category = 'STUDY' | 'ERRAND' | 'TECH' | 'ETC';
 export type RequestStatus =
-  | 'OPEN'
-  | 'MATCHED'
-  | 'SUBMITTED'
-  | 'COMPLETED'
-  | 'CANCELLED'
-  | 'DISPUTED'
-  | 'RESOLVED';
+  'OPEN' | 'MATCHED' | 'SUBMITTED' | 'COMPLETED' | 'CANCELLED' | 'DISPUTED' | 'RESOLVED';
 export type ApplicationStatus = 'APPLIED' | 'SELECTED' | 'REJECTED' | 'WITHDRAWN';
 export type LedgerType = 'SIGNUP_BONUS' | 'HOLD' | 'PAYOUT' | 'REFUND';
 export type DisputeResolution = 'PAY_HELPER' | 'REFUND_REQUESTER';

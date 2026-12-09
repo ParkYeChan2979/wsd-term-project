@@ -43,7 +43,13 @@ export function SignupPage() {
       <form onSubmit={onSubmit} noValidate>
         <div className="field">
           <label htmlFor="email">이메일</label>
-          <input id="email" type="email" autoComplete="email" value={form.email} onChange={set('email')} />
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={set('email')}
+          />
           {fieldErrors.email && <div className="field-error">{fieldErrors.email}</div>}
         </div>
         <div className="field">

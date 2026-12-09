@@ -31,8 +31,13 @@ export const authApi = {
 };
 
 export const requestsApi = {
-  list: (params: { status?: RequestStatus; category?: Category; q?: string; page?: number; size?: number }) =>
-    api<Page<HelpRequest>>(`/requests${toQuery(params)}`),
+  list: (params: {
+    status?: RequestStatus;
+    category?: Category;
+    q?: string;
+    page?: number;
+    size?: number;
+  }) => api<Page<HelpRequest>>(`/requests${toQuery(params)}`),
   get: (id: number) => api<{ request: RequestDetail }>(`/requests/${id}`),
   /** idempotencyKey: 같은 작성 화면에서 여러 번 눌러도 요청이 한 번만 만들어지게 한다. */
   create: (input: RequestInput, idempotencyKey: string) =>
@@ -43,7 +48,8 @@ export const requestsApi = {
     }),
   update: (id: number, input: Partial<Omit<RequestInput, 'rewardPoints'>>) =>
     api<{ request: HelpRequest }>(`/requests/${id}`, { method: 'PATCH', body: input }),
-  cancel: (id: number) => api<{ request: HelpRequest }>(`/requests/${id}/cancel`, { method: 'POST' }),
+  cancel: (id: number) =>
+    api<{ request: HelpRequest }>(`/requests/${id}/cancel`, { method: 'POST' }),
   apply: (id: number, message: string) =>
     api<{ application: Application }>(`/requests/${id}/applications`, {
       method: 'POST',

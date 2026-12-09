@@ -28,7 +28,9 @@ export function Layout() {
           </nav>
           {user ? (
             <div className="user-box">
-              {user.role === 'STUDENT' && <span className="balance-chip">{points(user.pointBalance)}</span>}
+              {user.role === 'STUDENT' && (
+                <span className="balance-chip">{points(user.pointBalance)}</span>
+              )}
               <span>
                 {user.nickname}
                 {user.role === 'ADMIN' && <span className="badge badge-blue"> 관리자</span>}

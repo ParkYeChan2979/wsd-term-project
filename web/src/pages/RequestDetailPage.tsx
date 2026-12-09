@@ -99,8 +99,13 @@ export function RequestDetailPage() {
                             className="btn"
                             disabled={busy}
                             onClick={() =>
-                              confirm(`${a.applicant.nickname}님을 도우미로 선택할까요? 다른 지원자는 자동으로 선택되지 않음 처리됩니다.`) &&
-                              run(() => requestsApi.select(r.id, a.id), `${a.applicant.nickname}님을 도우미로 선택했어요.`)
+                              confirm(
+                                `${a.applicant.nickname}님을 도우미로 선택할까요? 다른 지원자는 자동으로 선택되지 않음 처리됩니다.`,
+                              ) &&
+                              run(
+                                () => requestsApi.select(r.id, a.id),
+                                `${a.applicant.nickname}님을 도우미로 선택했어요.`,
+                              )
                             }
                           >
                             도우미로 선택
@@ -150,11 +155,13 @@ function DisputeCard({ dispute }: { dispute: NonNullable<RequestDetail['dispute'
       </p>
       {dispute.status === 'RESOLVED' ? (
         <p>
-          <b>판정:</b> {dispute.resolution === 'PAY_HELPER' ? '도우미에게 지급' : '요청자에게 환불'} —{' '}
-          {dispute.resolutionNote}
+          <b>판정:</b> {dispute.resolution === 'PAY_HELPER' ? '도우미에게 지급' : '요청자에게 환불'}{' '}
+          — {dispute.resolutionNote}
         </p>
       ) : (
-        <p className="muted small">관리자가 확인한 뒤 보상을 도우미에게 지급하거나 요청자에게 환불합니다.</p>
+        <p className="muted small">
+          관리자가 확인한 뒤 보상을 도우미에게 지급하거나 요청자에게 환불합니다.
+        </p>
       )}
     </div>
   );
@@ -187,7 +194,9 @@ function ActionPanel({ r, busy, run }: PanelProps) {
           <button
             className="btn"
             disabled={busy}
-            onClick={() => run(() => requestsApi.apply(r.id, message), '지원했어요. 요청자가 선택하면 진행돼요.')}
+            onClick={() =>
+              run(() => requestsApi.apply(r.id, message), '지원했어요. 요청자가 선택하면 진행돼요.')
+            }
           >
             지원하기
           </button>
@@ -216,7 +225,12 @@ function ActionPanel({ r, busy, run }: PanelProps) {
         <button
           className="btn"
           disabled={busy}
-          onClick={() => run(() => requestsApi.submit(r.id), '완료를 보고했어요. 요청자가 확인하면 포인트가 지급돼요.')}
+          onClick={() =>
+            run(
+              () => requestsApi.submit(r.id),
+              '완료를 보고했어요. 요청자가 확인하면 포인트가 지급돼요.',
+            )
+          }
         >
           도움 완료 보고
         </button>
@@ -227,8 +241,13 @@ function ActionPanel({ r, busy, run }: PanelProps) {
           className="btn"
           disabled={busy}
           onClick={() =>
-            confirm(`완료를 확인하면 ${points(r.rewardPoints)}가 ${r.helper?.nickname}님에게 지급되고 되돌릴 수 없어요. 확인할까요?`) &&
-            run(() => requestsApi.confirm(r.id), `완료를 확인했어요. ${points(r.rewardPoints)}가 지급되었어요.`)
+            confirm(
+              `완료를 확인하면 ${points(r.rewardPoints)}가 ${r.helper?.nickname}님에게 지급되고 되돌릴 수 없어요. 확인할까요?`,
+            ) &&
+            run(
+              () => requestsApi.confirm(r.id),
+              `완료를 확인했어요. ${points(r.rewardPoints)}가 지급되었어요.`,
+            )
           }
         >
           완료 확인 (포인트 지급)
@@ -246,7 +265,10 @@ function ActionPanel({ r, busy, run }: PanelProps) {
           disabled={busy}
           onClick={() =>
             confirm(`요청을 취소할까요? 묶어 둔 ${points(r.rewardPoints)}를 돌려받아요.`) &&
-            run(() => requestsApi.cancel(r.id), `요청을 취소하고 ${points(r.rewardPoints)}를 돌려받았어요.`)
+            run(
+              () => requestsApi.cancel(r.id),
+              `요청을 취소하고 ${points(r.rewardPoints)}를 돌려받았어요.`,
+            )
           }
         >
           요청 취소
@@ -270,7 +292,10 @@ function ActionPanel({ r, busy, run }: PanelProps) {
               className="btn btn-danger"
               disabled={busy}
               onClick={() =>
-                run(() => requestsApi.dispute(r.id, reason), '분쟁을 제기했어요. 관리자가 판정할 때까지 포인트는 묶여 있어요.')
+                run(
+                  () => requestsApi.dispute(r.id, reason),
+                  '분쟁을 제기했어요. 관리자가 판정할 때까지 포인트는 묶여 있어요.',
+                )
               }
             >
               분쟁 제기
@@ -287,7 +312,9 @@ function ActionPanel({ r, busy, run }: PanelProps) {
 function idleMessage(r: RequestDetail): string {
   switch (r.status) {
     case 'OPEN':
-      return r.myApplication ? '요청자가 도우미를 선택할 때까지 기다려 주세요.' : '마감되었거나 지원할 수 없는 요청이에요.';
+      return r.myApplication
+        ? '요청자가 도우미를 선택할 때까지 기다려 주세요.'
+        : '마감되었거나 지원할 수 없는 요청이에요.';
     case 'MATCHED':
       return '도우미가 도움을 진행 중이에요.';
     case 'SUBMITTED':

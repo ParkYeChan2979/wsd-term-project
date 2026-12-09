@@ -16,7 +16,11 @@ export function Pagination({ page, size, total, onChange }: Props) {
       <span className="muted small">
         {page} / {last}
       </span>
-      <button className="btn btn-secondary" disabled={page >= last} onClick={() => onChange(page + 1)}>
+      <button
+        className="btn btn-secondary"
+        disabled={page >= last}
+        onClick={() => onChange(page + 1)}
+      >
         다음
       </button>
     </nav>

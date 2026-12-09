@@ -28,5 +28,49 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
+  requests       HelpRequest[] @relation("RequestRequester")
+  helpedRequests HelpRequest[] @relation("RequestHelper")
+
   @@map("users")
+}
+
+enum RequestCategory {
+  STUDY
+  ERRAND
+  TECH
+  ETC
+}
+
+enum RequestStatus {
+  OPEN
+  MATCHED
+  SUBMITTED
+  COMPLETED
+  CANCELLED
+  DISPUTED
+  RESOLVED
+}
+
+/// 도움 요청. 삭제하지 않고 CANCELLED 상태로 취소한다.
+model HelpRequest {
+  id           Int             @id @default(autoincrement())
+  requesterId  Int             @map("requester_id")
+  /// 도우미. 지원자 중 한 명을 선택하면 설정된다.
+  helperId     Int?            @map("helper_id")
+  title        String          @db.VarChar(100)
+  description  String          @db.VarChar(2000)
+  category     RequestCategory
+  /// 요청 시점에 요청자 잔액에서 묶어두는(HOLD) 보상 포인트
+  rewardPoints Int             @map("reward_points")
+  dueAt        DateTime        @map("due_at")
+  status       RequestStatus   @default(OPEN)
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+
+  requester User  @relation("RequestRequester", fields: [requesterId], references: [id])
+  helper    User? @relation("RequestHelper", fields: [helperId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([requesterId])
+  @@map("help_requests")
 }

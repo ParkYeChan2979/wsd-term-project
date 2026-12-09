@@ -3,11 +3,13 @@ import { currentUser, requireAuth, requireRole } from '../../middlewares/auth.js
 import { parseId, validateBody } from '../../middlewares/validate.js';
 import {
   createRequestSchema,
+  disputeSchema,
   idempotencyKeySchema,
   listRequestsQuerySchema,
   updateRequestSchema,
 } from './requests.schemas.js';
 import * as service from './requests.service.js';
+import * as lifecycle from './lifecycle.service.js';
 import * as applications from '../applications/applications.service.js';
 import { selectSchema } from '../applications/applications.schemas.js';
 
@@ -56,4 +58,21 @@ requestsRouter.post('/:id/select', validateBody(selectSchema), async (req, res) 
     req.body.applicationId,
   );
   res.json(result);
+});
+
+requestsRouter.post('/:id/submit', async (req, res) => {
+  res.json({ request: await lifecycle.submit(parseId(req.params.id), currentUser(req)) });
+});
+
+requestsRouter.post('/:id/confirm', async (req, res) => {
+  res.json({ result: await lifecycle.confirm(parseId(req.params.id), currentUser(req)) });
+});
+
+requestsRouter.post('/:id/dispute', validateBody(disputeSchema), async (req, res) => {
+  const dispute = await lifecycle.openDispute(
+    parseId(req.params.id),
+    currentUser(req),
+    req.body.reason,
+  );
+  res.status(201).json({ dispute });
 });

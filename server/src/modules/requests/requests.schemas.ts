@@ -73,6 +73,14 @@ export const idempotencyKeySchema = z
   .min(8, 'Idempotency-Key는 8자 이상이어야 합니다.')
   .max(100, 'Idempotency-Key는 100자 이하여야 합니다.');
 
+export const disputeSchema = z.object({
+  reason: z
+    .string({ error: '분쟁 사유를 입력해 주세요.' })
+    .trim()
+    .min(5, '분쟁 사유는 5자 이상 입력해 주세요.')
+    .max(1000, '분쟁 사유는 1000자 이하여야 합니다.'),
+});
+
 export type CreateRequestInput = z.infer<typeof createRequestSchema>;
 export type UpdateRequestInput = z.infer<typeof updateRequestSchema>;
 export type ListRequestsQuery = z.infer<typeof listRequestsQuerySchema>;

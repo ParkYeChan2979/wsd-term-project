@@ -86,3 +86,4 @@ erDiagram
 | Dispute | `UNIQUE(request_id)` | 한 요청에 분쟁 두 건 |
 | IdempotencyKey | `UNIQUE(user_id, key)` | 같은 등록 요청이 두 번 처리 |
 | HelpRequest | `CHECK (reward_points BETWEEN 10 AND 1000)` | 범위를 벗어난 보상 |
+| PointLedger | `CHECK (amount <> 0)` | 의미 없는 0원 기록 |

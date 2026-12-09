@@ -7,7 +7,6 @@ export interface AuthUser {
 }
 
 declare global {
-  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
       /** requireAuth를 통과한 요청에만 설정된다. */

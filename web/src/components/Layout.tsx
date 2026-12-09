@@ -33,9 +33,9 @@ export function Layout() {
               {user.role === 'STUDENT' && (
                 <span className="balance-chip">{points(user.pointBalance)}</span>
               )}
-              <span>
+              <span className="row">
                 {user.nickname}
-                {user.role === 'ADMIN' && <span className="badge badge-blue"> 관리자</span>}
+                {user.role === 'ADMIN' && <span className="badge badge-blue">관리자</span>}
               </span>
               <button className="btn btn-ghost" onClick={onLogout}>
                 로그아웃

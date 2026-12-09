@@ -164,7 +164,7 @@ try {
   await page.waitForSelector('text=처리할 분쟁이 없어요');
   await page.click('text=판정 완료');
   await page.waitForSelector('text=동아리 포스터');
-  check('판정 결과', await text('.card'), (v) => v.includes('요청자에게 환불'));
+  check('판정 완료 탭에 "요청자에게 환불" 표시', (await text('.card'))?.includes('요청자에게 환불'), true);
   await shot('14-resolved');
 
   check('화면 스크립트 오류', pageErrors, (v) => v.length === 0);

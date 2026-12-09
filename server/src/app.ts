@@ -27,6 +27,9 @@ export function createApp() {
           upgradeInsecureRequests: null,
         },
       },
+      // 아래 두 헤더는 HTTPS에서만 효과가 있고, HTTP에서는 무시되며 콘솔 오류만 남긴다.
+      crossOriginOpenerPolicy: false,
+      originAgentCluster: false,
     }),
   );
   app.use(express.json({ limit: '100kb' }));

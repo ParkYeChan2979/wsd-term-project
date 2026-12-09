@@ -27,12 +27,16 @@ const FILE_LABEL = {
   'transaction-rollback.test.ts': '처리 도중 오류(장애 주입)',
   'db-constraints.test.ts': 'DB 제약조건',
   'me.test.ts': '내 활동',
+  'http-errors.test.ts': '잘못된 HTTP 입력(큰 본문·범위 밖 ID)',
   'health.test.ts': '헬스체크·공통 오류',
 };
 const ORDER = Object.keys(FILE_LABEL);
 const files = vitest.testResults
   .map((f) => ({ name: path.basename(f.name), tests: f.assertionResults }))
   .sort((a, b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name));
+
+const unlabeled = files.filter((f) => !FILE_LABEL[f.name]);
+if (unlabeled.length) throw new Error('영역 이름 없는 테스트 파일: ' + unlabeled.map((f) => f.name).join(', '));
 
 const all = files.flatMap((f) => f.tests);
 const passed = all.filter((t) => t.status === 'passed').length;
@@ -132,6 +136,7 @@ pre.mermaid { text-align: center; margin: 3mm 0 5mm; break-inside: avoid; backgr
 figure img { display: block; max-width: 100%; max-height: 112mm; margin: 0 auto; border: 1px solid #d9dcd6; border-radius: 1.5mm; }
 figcaption { font-size: 9pt; color: #3c423e; margin-top: 2mm; line-height: 1.55; }
 .cases { font-size: 7.6pt; }
+.problems td:first-child { width: 34mm; }
 .cases td:first-child { width: 6mm; text-align: center; color: #5d635e; }
 .cases td:nth-child(2) { width: 42mm; }
 .cases td.actual { width: 15mm; text-align: center; }

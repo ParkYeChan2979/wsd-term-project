@@ -332,7 +332,7 @@ export async function confirm(requestId: number, viewer: AuthUser) {
 
 | 문제 | 원인 | 해결 | 확인 |
 | --- | --- | --- | --- |
-| 배포 서버에서 **요청 작성 화면이 빈 화면** | `crypto.randomUUID()`는 HTTPS·localhost에서만 존재. 배포 주소는 HTTP라 함수가 없어 화면이 멈춤 | 모든 환경에 있는 `crypto.getRandomValues`로 UUID v4를 만드는 대체 경로 추가 | 배포 주소에서 브라우저 확인 5단계(등록) 통과. 로컬(localhost)에서는 재현되지 않아 외부 확인의 필요성을 보여 준 사례 |
+| 배포 서버에서 **요청 작성 화면이 빈 화면** | `crypto.randomUUID()`는 HTTPS·localhost에서만 존재. 배포 주소는 HTTP라 함수가 없어 화면이 멈춤 | 모든 환경에 있는 `crypto.getRandomValues`로 UUID v4를 만드는 대체 경로 추가 | 배포 주소에서 브라우저 확인 5단계(등록) 통과, 화면 단위 회귀 테스트 추가. 로컬(localhost)에서는 재현되지 않아 외부 확인의 필요성을 보여 준 사례 |
 | 로그아웃 후 **다음 사용자가 이전 사용자의 페이지로 이동** | 로그아웃으로 사용자 정보가 먼저 비워지면, 보호된 페이지가 "원래 주소"를 기억한 채 로그인 화면으로 보냄 | 로그인 화면으로 먼저 이동한 뒤 로그아웃 | 브라우저 확인에서 사용자 전환 3회 정상 |
 | HTTP에서 화면 파일이 로드되지 않을 위험, 콘솔 오류 | 보안 헤더(helmet)의 `upgrade-insecure-requests`, COOP 등은 HTTPS 전제 | HTTP 배포에 맞게 해당 헤더만 끔. 나머지 보안 헤더는 유지 | 배포 주소에서 콘솔 오류 0건 |
 | 서버에서 **Docker 빌드가 패키지 다운로드 중 멈춤** | 인스턴스 네트워크 MTU 1450, Docker 기본 1500 → 큰 패킷 손실 | `/etc/docker/daemon.json`에 MTU 1450 지정 | 빌드 성공. `docs/deploy.md`에 기록 |
@@ -351,8 +351,9 @@ export async function confirm(requestId: number, viewer: AuthUser) {
 | 장애 주입 테스트 | 처리 도중 오류 | 포인트 기록 함수를 감싸 특정 장부 유형을 기록하는 순간 오류를 던지게 한 뒤, 데이터가 작업 전 상태로 남는지 확인 |
 | 동시 요청 테스트 | 중복 요청 | 같은 요청을 `Promise.all`로 동시에 2~5번 보내 한 번만 처리되는지 확인 |
 | 브라우저 화면 확인 | 실제 화면·배포 | `e2e/walkthrough.mjs`: 실제 Chrome으로 **배포 주소**에 접속해 14단계 흐름을 따라가며 결과를 확인 |
+| 화면 단위 테스트 | 화면의 API 호출·표시 함수 | Vitest 10개. 상대 경로 `/api` 호출, 오류 응답 → 이유 표시, HTTP 환경의 등록 키 생성(3.7 첫 번째 문제의 회귀 테스트) |
 | 정적 검사 | 코드 | TypeScript 타입 검사, ESLint·oxlint, Prettier |
-| CI | 저장소 | GitHub Actions가 푸시마다 PostgreSQL을 띄워 서버 테스트와 서버·화면 정적 검사, 화면 빌드를 실행 |
+| CI | 저장소 | GitHub Actions가 푸시마다 PostgreSQL을 띄워 서버 테스트, 화면 단위 테스트, 정적 검사, 화면 빌드를 실행 |
 
 ### 4.2 자동 테스트 결과 요약
 
@@ -429,7 +430,7 @@ export async function confirm(requestId: number, viewer: AuthUser) {
 | 진행 중 요청에 기한 강제 없음 | 도우미가 완료 보고를 하지 않으면 분쟁을 제기해야만 해결된다 | 진행 기한과 자동 분쟁 전환 |
 | 회원 비활성화 화면 없음 | 비활성 처리 시 접근 차단은 동작하지만 비활성화는 DB에서 해야 한다 | 관리자 회원 관리 화면 |
 | 등록 키가 만료되지 않음 | 키가 계속 쌓인다(사용자·키 쌍이라 기능 문제는 없음) | 일정 기간 후 정리 |
-| 화면 컴포넌트 단위 테스트 없음 | 화면은 브라우저 확인(14단계)으로만 검증 | 핵심 컴포넌트 테스트 추가 |
+| 화면 컴포넌트 렌더링 테스트 없음 | 화면은 함수·API 호출 단위 테스트와 브라우저 확인(14단계)으로 검증. 컴포넌트를 따로 렌더링하는 테스트는 없다 | Testing Library로 핵심 화면 테스트 추가 |
 
 ## 5. 기여와 자료 활용
 

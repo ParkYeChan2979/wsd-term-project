@@ -4,7 +4,7 @@ import { useAuth } from '../auth/auth-context';
 import { ErrorAlert } from '../components/ErrorAlert';
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, sessionExpired } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? '/';
@@ -32,6 +32,9 @@ export function LoginPage() {
     <div className="card card-narrow">
       <h1>로그인</h1>
       <p className="muted">캠퍼스 품앗이에 오신 것을 환영합니다.</p>
+      {sessionExpired && !error && (
+        <div className="alert alert-info">로그인이 만료되었어요. 다시 로그인해 주세요.</div>
+      )}
       <ErrorAlert error={error} />
       <form onSubmit={onSubmit}>
         <div className="field">

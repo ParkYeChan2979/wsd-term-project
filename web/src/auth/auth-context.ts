@@ -5,6 +5,8 @@ export interface AuthState {
   user: Me | null;
   /** 첫 로딩(/auth/me 확인) 중인지 */
   loading: boolean;
+  /** 사용 중에 로그인이 만료되어 로그아웃되었는지 (로그인 화면에서 이유를 안내) */
+  sessionExpired: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   /** 포인트가 바뀌는 작업 뒤에 잔액을 다시 읽는다. */

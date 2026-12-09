@@ -98,7 +98,7 @@ async function main() {
   const r3 = await create(alice, {
     title: '도서관 책 반납 대신 해 주실 분',
     description:
-      '중앙도서관에 책 2권 반납이 오늘까지인데 수업이 겹쳐서요. 학생회관에서 전달할게요.',
+      '중앙도서관에 책 2권 반납해야 하는데 수업이 계속 겹쳐서요. 학생회관에서 전달할게요.',
     category: 'ERRAND',
     rewardPoints: 50,
     days: 10,

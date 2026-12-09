@@ -14,7 +14,7 @@ SELECT id, left(title, 20) AS title, status, reward_points, requester_id, helper
 
 \echo '== 최근 포인트 장부 =='
 SELECT l.id, u.nickname, l.type, l.amount, l.balance_after, l.request_id,
-       to_char(l.created_at AT TIME ZONE 'Asia/Seoul', 'MM-DD HH24:MI:SS') AS at
+       to_char((l.created_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Seoul', 'MM-DD HH24:MI:SS') AS at
   FROM point_ledger l JOIN users u ON u.id = l.user_id
  ORDER BY l.id DESC LIMIT 8;
 

@@ -1,6 +1,7 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import path from 'node:path';
 import { healthRouter } from './routes/health.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { requestsRouter } from './modules/requests/requests.routes.js';
@@ -10,13 +11,24 @@ import {
 } from './modules/applications/applications.routes.js';
 import { meRouter } from './modules/me/me.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
+import { webRouter } from './routes/web.js';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js';
 
 export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          // 서비스가 HTTP(s.jedutools.io:22226)로 제공되므로, 정적 파일 요청을
+          // HTTPS로 바꾸는 upgrade-insecure-requests를 끈다. (켜면 화면이 로드되지 않음)
+          upgradeInsecureRequests: null,
+        },
+      },
+    }),
+  );
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
@@ -29,6 +41,10 @@ export function createApp() {
   app.use('/api/admin', adminRouter);
 
   app.use('/api', notFoundHandler);
+
+  const web = webRouter(process.env.WEB_DIST_DIR ?? path.resolve(process.cwd(), '../web/dist'));
+  if (web) app.use(web);
+
   app.use(errorHandler);
 
   return app;

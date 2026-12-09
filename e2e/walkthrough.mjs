@@ -62,6 +62,15 @@ try {
   await page.waitForSelector('.alert-error');
   check('틀린 비밀번호', await text('.alert-error'), '이메일 또는 비밀번호가 올바르지 않습니다.');
 
+  // 2-1. 같은 이메일로 계속 틀리면 잠시 막히고 이유가 표시된다. (가입되지 않은 이메일을 써서 시드 계정에 영향 없음)
+  await page.fill('#email', `throttle-${Date.now()}@pumasi.dev`);
+  for (let i = 0; i < 6; i += 1) {
+    await page.click('button:has-text("로그인")');
+    await page.waitForResponse((r) => r.url().endsWith('/api/auth/login'));
+  }
+  await page.waitForSelector('.alert-error:has-text("너무 많습니다")');
+  check('로그인 6번째 시도', await text('.alert-error'), (v) => v.startsWith('로그인 시도가 너무 많습니다'));
+
   // 3. 앨리스 로그인 → 목록과 잔액
   await login('alice@pumasi.dev');
   await page.waitForSelector('.request-item');

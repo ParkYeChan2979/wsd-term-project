@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_DB_ID } from '../../middlewares/validate.js';
 
 export const applySchema = z.object({
   message: z
@@ -12,7 +13,8 @@ export const selectSchema = z.object({
   applicationId: z
     .number({ error: '선택할 지원서 ID를 입력해 주세요.' })
     .int()
-    .positive('지원서 ID가 올바르지 않습니다.'),
+    .positive('지원서 ID가 올바르지 않습니다.')
+    .max(MAX_DB_ID, '지원서 ID가 올바르지 않습니다.'),
 });
 
 export type ApplyInput = z.infer<typeof applySchema>;

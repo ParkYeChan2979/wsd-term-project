@@ -28,12 +28,13 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  requests         HelpRequest[] @relation("RequestRequester")
-  helpedRequests   HelpRequest[] @relation("RequestHelper")
+  requests         HelpRequest[]    @relation("RequestRequester")
+  helpedRequests   HelpRequest[]    @relation("RequestHelper")
   applications     Application[]
   ledgerEntries    PointLedger[]
-  openedDisputes   Dispute[]     @relation("DisputeOpener")
-  resolvedDisputes Dispute[]     @relation("DisputeResolver")
+  openedDisputes   Dispute[]        @relation("DisputeOpener")
+  resolvedDisputes Dispute[]        @relation("DisputeResolver")
+  idempotencyKeys  IdempotencyKey[]
 
   @@map("users")
 }
@@ -172,4 +173,19 @@ model Dispute {
 
   @@index([status, createdAt])
   @@map("disputes")
+}
+
+/// 요청 등록 버튼을 연속으로 눌러도 요청이 한 번만 만들어지도록 키를 기록한다.
+model IdempotencyKey {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  key       String   @db.VarChar(100)
+  /// 이 키로 만들어진 요청. 같은 키로 다시 오면 이 요청을 그대로 돌려준다.
+  requestId Int?     @map("request_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, key])
+  @@map("idempotency_keys")
 }

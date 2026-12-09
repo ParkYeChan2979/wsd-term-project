@@ -2,6 +2,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { healthRouter } from './routes/health.js';
+import { authRouter } from './modules/auth/auth.routes.js';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js';
 
 export function createApp() {
@@ -13,6 +14,7 @@ export function createApp() {
   app.use(cookieParser());
 
   app.use('/api/health', healthRouter);
+  app.use('/api/auth', authRouter);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);

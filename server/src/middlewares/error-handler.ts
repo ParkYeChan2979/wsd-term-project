@@ -16,6 +16,10 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     console.error('[error]', err);
   }
 
+  const retryAfter = (appError.details as { retryAfterSeconds?: number } | undefined)
+    ?.retryAfterSeconds;
+  if (appError.status === 429 && retryAfter) res.setHeader('Retry-After', String(retryAfter));
+
   res.status(appError.status).json({
     error: {
       code: appError.code,

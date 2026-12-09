@@ -10,6 +10,7 @@ export type ErrorCode =
   | 'INVALID_STATE'
   | 'DUPLICATE'
   | 'INSUFFICIENT_POINTS'
+  | 'TOO_MANY_REQUESTS'
   | 'INTERNAL_ERROR';
 
 export class AppError extends Error {
@@ -42,3 +43,7 @@ export const duplicate = (message: string) => new AppError(409, 'DUPLICATE', mes
 
 export const insufficientPoints = (message = '포인트가 부족합니다.') =>
   new AppError(409, 'INSUFFICIENT_POINTS', message);
+
+/** retryAfterSeconds는 응답 본문(details)과 Retry-After 헤더로 함께 전달된다. */
+export const tooManyRequests = (message: string, retryAfterSeconds: number) =>
+  new AppError(429, 'TOO_MANY_REQUESTS', message, { retryAfterSeconds });

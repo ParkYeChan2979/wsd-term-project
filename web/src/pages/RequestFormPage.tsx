@@ -33,6 +33,8 @@ export function RequestFormPage() {
     dueAt: defaultDue(),
   });
   const [loading, setLoading] = useState(isEdit);
+  // 수정 화면을 열 수 없는 이유(없는 요청, 남의 요청, 수정할 수 없는 상태). 있으면 폼 대신 보여 준다.
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [error, setError] = useState<unknown>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -45,13 +47,17 @@ export function RequestFormPage() {
       .get(Number(id))
       .then(({ request }) => {
         if (!request.actions.edit) {
-          setError(
-            new ApiError(
-              409,
-              'INVALID_STATE',
-              '지원자가 있거나 모집이 끝난 요청은 수정할 수 없습니다.',
-            ),
+          const mine = request.requester.id === user?.id;
+          setLoadError(
+            mine
+              ? new ApiError(
+                  409,
+                  'INVALID_STATE',
+                  '지원자가 있거나 모집이 끝난 요청은 수정할 수 없습니다.',
+                )
+              : new ApiError(403, 'FORBIDDEN', '본인이 등록한 요청만 수정할 수 있습니다.'),
           );
+          return;
         }
         setForm({
           title: request.title,
@@ -61,9 +67,9 @@ export function RequestFormPage() {
           dueAt: toLocalInput(new Date(request.dueAt)),
         });
       })
-      .catch(setError)
+      .catch(setLoadError)
       .finally(() => setLoading(false));
-  }, [id, isEdit]);
+  }, [id, isEdit, user?.id]);
 
   const set =
     (key: keyof FormState) =>
@@ -104,6 +110,16 @@ export function RequestFormPage() {
   };
 
   if (loading) return <Loading />;
+
+  if (loadError) {
+    return (
+      <div className="card" style={{ maxWidth: 640, margin: '0 auto' }}>
+        <h1>요청 수정</h1>
+        <ErrorAlert error={loadError} />
+        <Link to={id && /^\d+$/.test(id) ? `/requests/${id}` : '/'}>← 돌아가기</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="card" style={{ maxWidth: 640, margin: '0 auto' }}>

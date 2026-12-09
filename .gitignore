@@ -23,3 +23,6 @@ npm-debug.log*
 
 # course material (not part of the project)
 Term_Project_안내문.pdf
+
+# 화면 확인 스크린샷
+e2e/shots/

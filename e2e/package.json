@@ -1,0 +1,12 @@
+{
+  "name": "pumasi-e2e",
+  "private": true,
+  "type": "module",
+  "description": "배포된 서비스를 실제 브라우저로 따라가며 확인하는 화면 확인 스크립트",
+  "scripts": {
+    "walkthrough": "node walkthrough.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

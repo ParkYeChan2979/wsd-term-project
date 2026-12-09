@@ -7,8 +7,10 @@ export function Layout() {
   const navigate = useNavigate();
 
   const onLogout = async () => {
+    // 로그인 화면으로 먼저 이동한 뒤 로그아웃한다. 반대로 하면 보호된 페이지가
+    // "원래 보던 주소"를 기억해, 다음에 로그인한 사람이 그 페이지로 이동하게 된다.
+    navigate('/login', { replace: true });
     await logout();
-    navigate('/login');
   };
 
   return (

@@ -1,6 +1,13 @@
 import { Router, type CookieOptions } from 'express';
 import { env } from '../../config/env.js';
+import { AppError } from '../../lib/errors.js';
 import { AUTH_COOKIE, signToken } from '../../lib/jwt.js';
+import {
+  assertLoginAllowed,
+  clearLoginFailures,
+  recordLoginFailure,
+  throttleKey,
+} from '../../lib/login-throttle.js';
 import { validateBody } from '../../middlewares/validate.js';
 import { currentUser, requireAuth } from '../../middlewares/auth.js';
 import { loginSchema, signupSchema } from './auth.schemas.js';
@@ -21,7 +28,18 @@ authRouter.post('/signup', validateBody(signupSchema), async (req, res) => {
 });
 
 authRouter.post('/login', validateBody(loginSchema), async (req, res) => {
-  const user = await authService.login(req.body);
+  // 실패가 쌓인 (IP, 이메일)은 비밀번호를 확인하기 전에 거절한다.
+  const key = throttleKey(req.ip, req.body.email);
+  assertLoginAllowed(key);
+
+  let user;
+  try {
+    user = await authService.login(req.body);
+  } catch (err) {
+    if (err instanceof AppError && err.status === 401) recordLoginFailure(key);
+    throw err;
+  }
+  clearLoginFailures(key);
   const token = signToken({ sub: user.id, role: user.role });
   res.cookie(AUTH_COOKIE, token, cookieOptions).json({ user });
 });

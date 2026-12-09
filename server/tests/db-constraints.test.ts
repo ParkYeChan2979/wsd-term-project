@@ -42,30 +42,36 @@ describe('DB 제약조건', () => {
 
   it('같은 요청에 PAYOUT을 두 번 기록할 수 없다 (UNIQUE: 이중 지급 방지)', async () => {
     const user = await seed();
-    const req = await prisma.helpRequest.create({
-      data: {
-        requesterId: user.id,
-        title: 't',
-        description: 'd',
-        category: 'ETC',
-        rewardPoints: 10,
-        dueAt: new Date(Date.now() + 3600_000),
-        status: 'RESOLVED',
-      },
-    });
-    const entry = {
-      userId: user.id,
-      requestId: req.id,
-      type: 'PAYOUT' as const,
-      amount: 10,
-      balanceAfter: 110,
-    };
-    await prisma.pointLedger.create({ data: entry });
-    const err = await prisma.pointLedger.create({ data: entry }).catch((e: unknown) => e);
-    expect(err).toBeInstanceOf(Prisma.PrismaClientKnownRequestError);
-    expect((err as Prisma.PrismaClientKnownRequestError).code).toBe('P2002');
-
-    // 위에서 직접 넣은 기록을 정리해 불변식 검사를 통과시킨다.
-    await prisma.pointLedger.deleteMany({ where: { requestId: req.id } });
+    // 직접 넣는 기록이 불변식을 깨지 않도록, 확인이 끝나면 트랜잭션째 되돌린다.
+    const rollback = new Error('rollback');
+    const result = await prisma
+      .$transaction(async (tx) => {
+        const req = await tx.helpRequest.create({
+          data: {
+            requesterId: user.id,
+            title: 't',
+            description: 'd',
+            category: 'ETC',
+            rewardPoints: 10,
+            dueAt: new Date(Date.now() + 3600_000),
+            status: 'RESOLVED',
+          },
+        });
+        const entry = {
+          userId: user.id,
+          requestId: req.id,
+          type: 'PAYOUT' as const,
+          amount: 10,
+          balanceAfter: 110,
+        };
+        await tx.pointLedger.create({ data: entry });
+        const err = await tx.pointLedger.create({ data: entry }).catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(Prisma.PrismaClientKnownRequestError);
+        expect((err as Prisma.PrismaClientKnownRequestError).code).toBe('P2002');
+        throw rollback;
+      })
+      .catch((e: unknown) => e);
+    expect(result).toBe(rollback);
+    expect(await prisma.helpRequest.count()).toBe(0);
   });
 });

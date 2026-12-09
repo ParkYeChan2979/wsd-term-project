@@ -31,6 +31,7 @@ model User {
   requests       HelpRequest[] @relation("RequestRequester")
   helpedRequests HelpRequest[] @relation("RequestHelper")
   applications   Application[]
+  ledgerEntries  PointLedger[]
 
   @@map("users")
 }
@@ -71,7 +72,8 @@ model HelpRequest {
   requester User  @relation("RequestRequester", fields: [requesterId], references: [id])
   helper    User? @relation("RequestHelper", fields: [helperId], references: [id])
 
-  applications Application[]
+  applications  Application[]
+  ledgerEntries PointLedger[]
 
   @@index([status, createdAt])
   @@index([requesterId])
@@ -102,4 +104,36 @@ model Application {
   @@unique([requestId, applicantId])
   @@index([applicantId])
   @@map("applications")
+}
+
+enum LedgerType {
+  /// 가입 보너스 (+)
+  SIGNUP_BONUS
+  /// 요청 등록 시 요청자 잔액에서 묶어둠 (-)
+  HOLD
+  /// 완료 확인 또는 분쟁 판정으로 도우미에게 지급 (+)
+  PAYOUT
+  /// 취소 또는 분쟁 판정으로 요청자에게 환불 (+)
+  REFUND
+}
+
+/// 포인트 장부. 추가만 하고 수정·삭제하지 않는다.
+model PointLedger {
+  id           Int        @id @default(autoincrement())
+  userId       Int        @map("user_id")
+  requestId    Int?       @map("request_id")
+  type         LedgerType
+  /// 부호 있는 금액: 잔액이 늘면 +, 줄면 -
+  amount       Int
+  /// 이 기록이 반영된 직후의 잔액
+  balanceAfter Int        @map("balance_after")
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  user    User         @relation(fields: [userId], references: [id])
+  request HelpRequest? @relation(fields: [requestId], references: [id])
+
+  /// 같은 요청에 HOLD·PAYOUT·REFUND가 두 번 기록되는 것을 막는다 (이중 지급 방지).
+  @@unique([requestId, type])
+  @@index([userId, createdAt])
+  @@map("point_ledger")
 }

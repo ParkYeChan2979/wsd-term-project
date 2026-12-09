@@ -1,0 +1,32 @@
+// 캠퍼스 품앗이 데이터 모델
+// 설계 문서: docs/erd.md
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+/// 회원. 삭제하지 않고 isActive=false로 비활성화한다.
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  nickname     String
+  role         Role     @default(STUDENT)
+  /// 사용 가능한 포인트. DB CHECK 제약으로 음수를 막는다.
+  pointBalance Int      @default(0) @map("point_balance")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}

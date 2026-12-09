@@ -5,13 +5,20 @@
  * - 실패 응답 { error: { code, message } }는 ApiError로 바꿔 화면에서 이유를 보여준다.
  */
 export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly details?: { field: string; message: string }[];
+
   constructor(
-    public readonly status: number,
-    public readonly code: string,
+    status: number,
+    code: string,
     message: string,
-    public readonly details?: { field: string; message: string }[],
+    details?: { field: string; message: string }[],
   ) {
     super(message);
+    this.status = status;
+    this.code = code;
+    this.details = details;
   }
 }
 
@@ -21,7 +28,10 @@ interface Options {
   headers?: Record<string, string>;
 }
 
-export async function api<T>(path: string, { method = 'GET', body, headers }: Options = {}): Promise<T> {
+export async function api<T>(
+  path: string,
+  { method = 'GET', body, headers }: Options = {},
+): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {

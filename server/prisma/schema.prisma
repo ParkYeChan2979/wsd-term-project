@@ -30,6 +30,7 @@ model User {
 
   requests       HelpRequest[] @relation("RequestRequester")
   helpedRequests HelpRequest[] @relation("RequestHelper")
+  applications   Application[]
 
   @@map("users")
 }
@@ -70,7 +71,35 @@ model HelpRequest {
   requester User  @relation("RequestRequester", fields: [requesterId], references: [id])
   helper    User? @relation("RequestHelper", fields: [helperId], references: [id])
 
+  applications Application[]
+
   @@index([status, createdAt])
   @@index([requesterId])
   @@map("help_requests")
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SELECTED
+  REJECTED
+  WITHDRAWN
+}
+
+/// 도움 요청에 대한 지원서. 삭제하지 않고 WITHDRAWN 상태로 철회한다.
+model Application {
+  id          Int               @id @default(autoincrement())
+  requestId   Int               @map("request_id")
+  applicantId Int               @map("applicant_id")
+  message     String            @db.VarChar(500)
+  status      ApplicationStatus @default(APPLIED)
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  request   HelpRequest @relation(fields: [requestId], references: [id])
+  applicant User        @relation(fields: [applicantId], references: [id])
+
+  /// 같은 요청에 두 번 지원하는 것을 DB 수준에서 막는다.
+  @@unique([requestId, applicantId])
+  @@index([applicantId])
+  @@map("applications")
 }

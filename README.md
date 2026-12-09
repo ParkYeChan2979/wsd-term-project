@@ -105,7 +105,7 @@ JCloud 배포 절차와 문제 해결은 [docs/deploy.md](docs/deploy.md)에 있
 
 ## 실행 방법 2: 로컬 개발
 
-필요한 것: Node.js 20 이상, PostgreSQL 16
+필요한 것: Node.js 22.9 이상 (`--env-file-if-exists` 사용), PostgreSQL 16
 
 ```bash
 # 1. DB 만들기

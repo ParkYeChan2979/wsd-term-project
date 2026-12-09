@@ -70,12 +70,28 @@ ssh -i <키파일> -p 12226 ubuntu@s.jedutools.io
 cd wsd-term-project && ./scripts/deploy.sh
 ```
 
+`deploy.sh`는 sudo 없이 실행한다(ubuntu 사용자가 docker 그룹에 있음). sudo로 실행하면 git이 받은 파일의 소유자가
+root가 되어 다음 `git pull`이 실패하므로, 스크립트는 sudo로 실행되어도 git만은 원래 사용자로 실행한다.
+
+## 시연 데이터 만들기·되돌리기
+
+시드는 빈 DB에서만 동작한다(사용자가 있으면 건너뜀). 시연·화면 확인으로 데이터가 바뀐 뒤 처음 상태로 되돌릴 때:
+
+```bash
+docker compose down -v            # DB 볼륨까지 삭제 (시연 데이터만 있을 때만!)
+./scripts/deploy.sh               # 다시 띄우면 마이그레이션이 적용된 빈 DB
+docker compose exec -T -e SEED_PASSWORD='영문+숫자 8자 이상' app node dist/scripts/seed.js
+```
+
+시드 비밀번호는 저장소에 두지 않는다. 서버의 저장소 밖 파일(권한 600)에 보관하고 `"$(cat 파일)"`로 넘긴다.
+
 ## 상태 확인
 
 ```bash
 docker compose ps                 # 컨테이너 상태 (healthy 여부)
 docker compose logs app --tail 50 # 서버 로그
 curl http://s.jedutools.io:22226/api/health   # 외부에서 확인
+./scripts/db-snapshot.sh          # 잔액, 최근 요청·장부, 포인트 불변식 (읽기 전용)
 ```
 
 ## 문제 해결: 컨테이너 안에서 다운로드가 멈춤

@@ -211,4 +211,6 @@ cd web && npm run typecheck && npm run lint
 | [docs/erd.md](docs/erd.md)       | ERD와 제약 조건                                  |
 | [docs/api.md](docs/api.md)       | API 목록, 요청·응답 형식, 오류 코드              |
 | [docs/deploy.md](docs/deploy.md) | JCloud 배포 절차, 포트 규칙, 문제 해결           |
+| [docs/code-guide.md](docs/code-guide.md) | 주요 코드 위치와 동작, 예상 질문과 답 |
+| [docs/demo-script.md](docs/demo-script.md) | 시연 영상 순서와 설명 |
 | [docs/report.pdf](docs/report.pdf) | 최종 보고서                                    |

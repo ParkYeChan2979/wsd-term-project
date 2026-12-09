@@ -4,6 +4,10 @@ import helmet from 'helmet';
 import { healthRouter } from './routes/health.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { requestsRouter } from './modules/requests/requests.routes.js';
+import {
+  applicationsRouter,
+  requestApplicationsRouter,
+} from './modules/applications/applications.routes.js';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js';
 
 export function createApp() {
@@ -16,7 +20,9 @@ export function createApp() {
 
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
+  app.use('/api/requests/:id/applications', requestApplicationsRouter);
   app.use('/api/requests', requestsRouter);
+  app.use('/api/applications', applicationsRouter);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);

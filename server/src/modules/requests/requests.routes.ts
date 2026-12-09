@@ -8,6 +8,8 @@ import {
   updateRequestSchema,
 } from './requests.schemas.js';
 import * as service from './requests.service.js';
+import * as applications from '../applications/applications.service.js';
+import { selectSchema } from '../applications/applications.schemas.js';
 
 export const requestsRouter = Router();
 
@@ -45,4 +47,13 @@ requestsRouter.patch('/:id', validateBody(updateRequestSchema), async (req, res)
 requestsRouter.post('/:id/cancel', async (req, res) => {
   const request = await service.cancelRequest(parseId(req.params.id), currentUser(req));
   res.json({ request });
+});
+
+requestsRouter.post('/:id/select', validateBody(selectSchema), async (req, res) => {
+  const result = await applications.selectHelper(
+    parseId(req.params.id),
+    currentUser(req),
+    req.body.applicationId,
+  );
+  res.json(result);
 });

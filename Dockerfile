@@ -19,4 +19,4 @@ COPY --from=server-build /app/server/package.json ./package.json
 USER node
 EXPOSE 3000
 # 시작할 때마다 아직 적용되지 않은 마이그레이션을 적용한 뒤 서버를 실행한다.
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.js"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/server.js"]

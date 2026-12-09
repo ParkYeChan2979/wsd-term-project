@@ -74,4 +74,21 @@ describe('DB 제약조건', () => {
     expect(result).toBe(rollback);
     expect(await prisma.helpRequest.count()).toBe(0);
   });
+
+  it('장부 기록은 고칠 수 없다 (트리거: 추가만 허용)', async () => {
+    const user = await seed();
+    await expect(
+      prisma.pointLedger.updateMany({ where: { userId: user.id }, data: { amount: 999 } }),
+    ).rejects.toThrow(/append-only/);
+    const [entry] = await prisma.pointLedger.findMany({ where: { userId: user.id } });
+    expect(entry?.amount).toBe(100);
+  });
+
+  it('장부 기록은 지울 수 없다 (트리거: 추가만 허용)', async () => {
+    const user = await seed();
+    await expect(prisma.pointLedger.deleteMany({ where: { userId: user.id } })).rejects.toThrow(
+      /append-only/,
+    );
+    expect(await prisma.pointLedger.count()).toBe(1);
+  });
 });

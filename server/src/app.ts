@@ -2,6 +2,8 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import path from 'node:path';
+import { z } from 'zod';
+import { ko } from 'zod/locales';
 import { healthRouter } from './routes/health.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { requestsRouter } from './modules/requests/requests.routes.js';
@@ -13,6 +15,9 @@ import { meRouter } from './modules/me/me.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
 import { webRouter } from './routes/web.js';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js';
+
+// 스키마에 직접 적지 않은 검증 메시지(잘못된 선택지, 타입 불일치 등)도 한국어로 안내한다.
+z.config(ko());
 
 export function createApp() {
   const app = express();

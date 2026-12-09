@@ -11,7 +11,13 @@ if [ ! -f .env ]; then
 fi
 
 echo "[deploy] 최신 코드 받는 중"
-git pull --ff-only
+# sudo로 실행해도 git은 원래 사용자로 실행한다. root로 받으면 파일 소유자가 root가 되어
+# 다음 git pull이 "Permission denied"로 실패한다.
+if [ -n "${SUDO_USER:-}" ]; then
+  sudo -u "$SUDO_USER" git pull --ff-only
+else
+  git pull --ff-only
+fi
 
 echo "[deploy] 이미지 빌드 및 컨테이너 재시작"
 docker compose up -d --build

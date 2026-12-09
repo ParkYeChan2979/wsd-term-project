@@ -28,10 +28,12 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  requests       HelpRequest[] @relation("RequestRequester")
-  helpedRequests HelpRequest[] @relation("RequestHelper")
-  applications   Application[]
-  ledgerEntries  PointLedger[]
+  requests         HelpRequest[] @relation("RequestRequester")
+  helpedRequests   HelpRequest[] @relation("RequestHelper")
+  applications     Application[]
+  ledgerEntries    PointLedger[]
+  openedDisputes   Dispute[]     @relation("DisputeOpener")
+  resolvedDisputes Dispute[]     @relation("DisputeResolver")
 
   @@map("users")
 }
@@ -74,6 +76,7 @@ model HelpRequest {
 
   applications  Application[]
   ledgerEntries PointLedger[]
+  dispute       Dispute?
 
   @@index([status, createdAt])
   @@index([requesterId])
@@ -136,4 +139,37 @@ model PointLedger {
   @@unique([requestId, type])
   @@index([userId, createdAt])
   @@map("point_ledger")
+}
+
+enum DisputeStatus {
+  OPEN
+  RESOLVED
+}
+
+enum DisputeResolution {
+  /// 도우미에게 보상 지급
+  PAY_HELPER
+  /// 요청자에게 보상 환불
+  REFUND_REQUESTER
+}
+
+/// 분쟁. 요청당 최대 1건이며 관리자만 판정한다.
+model Dispute {
+  id             Int                @id @default(autoincrement())
+  requestId      Int                @unique @map("request_id")
+  openedById     Int                @map("opened_by_id")
+  reason         String             @db.VarChar(1000)
+  status         DisputeStatus      @default(OPEN)
+  resolution     DisputeResolution?
+  resolutionNote String?            @map("resolution_note") @db.VarChar(1000)
+  resolvedById   Int?               @map("resolved_by_id")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  resolvedAt     DateTime?          @map("resolved_at")
+
+  request    HelpRequest @relation(fields: [requestId], references: [id])
+  openedBy   User        @relation("DisputeOpener", fields: [openedById], references: [id])
+  resolvedBy User?       @relation("DisputeResolver", fields: [resolvedById], references: [id])
+
+  @@index([status, createdAt])
+  @@map("disputes")
 }

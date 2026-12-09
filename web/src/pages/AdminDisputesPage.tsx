@@ -9,7 +9,7 @@ import { useApi } from '../lib/useApi';
 
 export function AdminDisputesPage() {
   const [params, setParams] = useSearchParams();
-  const status = (params.get('status') as 'OPEN' | 'RESOLVED' | null) ?? 'OPEN';
+  const status = params.get('status') === 'RESOLVED' ? 'RESOLVED' : 'OPEN';
   const { data, error, loading, reload } = useApi(
     () => adminApi.disputes(status),
     `disputes:${status}`,

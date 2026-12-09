@@ -23,7 +23,8 @@ const TABS: { key: Tab; label: string }[] = [
 export function MyPage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
-  const tab = (params.get('tab') as Tab) ?? 'requests';
+  const requested = params.get('tab');
+  const tab: Tab = TABS.some((t) => t.key === requested) ? (requested as Tab) : 'requests';
 
   return (
     <>

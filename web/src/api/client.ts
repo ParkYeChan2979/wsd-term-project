@@ -22,6 +22,20 @@ export class ApiError extends Error {
   }
 }
 
+type Listener = () => void;
+const sessionExpiredListeners = new Set<Listener>();
+
+/**
+ * 로그인이 필요한 API가 401을 돌려줄 때(로그인 만료, 비활성화 등) 알림을 받는다.
+ * /auth/* 의 401(비밀번호 틀림 등)은 세션 만료가 아니므로 알리지 않는다. 해제 함수를 돌려준다.
+ */
+export function onSessionExpired(listener: Listener): () => void {
+  sessionExpiredListeners.add(listener);
+  return () => {
+    sessionExpiredListeners.delete(listener);
+  };
+}
+
 interface Options {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -51,6 +65,9 @@ export async function api<T>(
 
   const data = await res.json().catch(() => null);
   if (!res.ok) {
+    if (res.status === 401 && !path.startsWith('/auth/')) {
+      sessionExpiredListeners.forEach((listener) => listener());
+    }
     const err = data?.error;
     throw new ApiError(
       res.status,

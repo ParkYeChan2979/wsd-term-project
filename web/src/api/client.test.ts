@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, api, toQuery } from './client';
+import { ApiError, api, onSessionExpired, toQuery } from './client';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -75,5 +75,27 @@ describe('toQuery', () => {
       '?status=OPEN&page=2',
     );
     expect(toQuery({})).toBe('');
+  });
+});
+
+describe('onSessionExpired', () => {
+  it('로그인이 필요한 API의 401만 세션 만료로 알린다 (/auth/*의 401은 제외)', async () => {
+    const listener = vi.fn();
+    const off = onSessionExpired(listener);
+    const unauthorized = { error: { code: 'UNAUTHENTICATED', message: '로그인이 필요합니다.' } };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => json(401, unauthorized)),
+    );
+
+    await expect(api('/auth/login', { method: 'POST', body: {} })).rejects.toThrow(ApiError);
+    expect(listener).not.toHaveBeenCalled();
+
+    await expect(api('/requests')).rejects.toThrow(ApiError);
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    off();
+    await expect(api('/requests')).rejects.toThrow(ApiError);
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 });

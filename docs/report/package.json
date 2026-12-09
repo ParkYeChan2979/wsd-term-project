@@ -1,0 +1,11 @@
+{
+  "name": "pumasi-report",
+  "private": true,
+  "type": "module",
+  "description": "보고서 PDF 빌드 (report.md + 테스트 결과 → PDF)",
+  "dependencies": {
+    "marked": "^15.0.0",
+    "mermaid": "^11.0.0",
+    "playwright-core": "^1.65.2"
+  }
+}

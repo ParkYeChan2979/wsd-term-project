@@ -54,7 +54,7 @@ export function MyPage() {
 }
 
 function MyRequests() {
-  const { data, error, loading } = useApi(() => meApi.requests(), []);
+  const { data, error, loading } = useApi(() => meApi.requests(), 'me:requests');
   if (loading) return <Loading />;
   if (error) return <ErrorAlert error={error} />;
   if (!data?.items.length) return <p className="empty">아직 등록한 요청이 없어요.</p>;
@@ -82,7 +82,7 @@ function MyRequests() {
 }
 
 function MyApplications() {
-  const { data, error, loading } = useApi(() => meApi.applications(), []);
+  const { data, error, loading } = useApi(() => meApi.applications(), 'me:applications');
   if (loading) return <Loading />;
   if (error) return <ErrorAlert error={error} />;
   if (!data?.items.length) return <p className="empty">아직 지원한 요청이 없어요.</p>;
@@ -110,7 +110,7 @@ function MyApplications() {
 }
 
 function MyLedger() {
-  const { data, error, loading } = useApi(() => meApi.ledger(), []);
+  const { data, error, loading } = useApi(() => meApi.ledger(), 'me:ledger');
   if (loading) return <Loading />;
   if (error) return <ErrorAlert error={error} />;
   if (!data) return null;

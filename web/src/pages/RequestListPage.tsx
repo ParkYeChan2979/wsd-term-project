@@ -31,7 +31,7 @@ export function RequestListPage() {
         page,
         size: PAGE_SIZE,
       }),
-    [status, category, q, page],
+    `list:${status}:${category}:${q}:${page}`,
   );
 
   const update = (patch: Record<string, string>) => {

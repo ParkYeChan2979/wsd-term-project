@@ -15,7 +15,7 @@ const FLOW_LABEL = ['모집', '진행', '확인 대기', '완료'];
 export function RequestDetailPage() {
   const id = Number(useParams().id);
   const { refresh } = useAuth();
-  const { data, error, loading, reload } = useApi(() => requestsApi.get(id), [id]);
+  const { data, error, loading, reload } = useApi(() => requestsApi.get(id), `request:${id}`);
 
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<unknown>(null);

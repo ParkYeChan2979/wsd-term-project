@@ -87,3 +87,4 @@ erDiagram
 | IdempotencyKey | `UNIQUE(user_id, key)` | 같은 등록 요청이 두 번 처리 |
 | HelpRequest | `CHECK (reward_points BETWEEN 10 AND 1000)` | 범위를 벗어난 보상 |
 | PointLedger | `CHECK (amount <> 0)` | 의미 없는 0원 기록 |
+| PointLedger | 트리거 `point_ledger_append_only` (UPDATE·DELETE 거절) | 기록된 장부를 고치거나 지워 정산 이력을 바꾸는 것 (DB에 직접 접속해도 거절) |
